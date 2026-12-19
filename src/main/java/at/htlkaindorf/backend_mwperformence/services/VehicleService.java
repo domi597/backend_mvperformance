@@ -38,11 +38,16 @@ public class VehicleService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ApiException("Benutzer nicht gefunden.", HttpStatus.NOT_FOUND));
 
+        if (!Vehicle.isValidVin(dto.getVin())) {
+            throw new ApiException("Ungültige Fahrgestellnummer (17 Zeichen, keine I, O, Q).", HttpStatus.BAD_REQUEST);
+        }
+
         Vehicle vehicle = Vehicle.builder()
                 .brand(dto.getBrand())
                 .model(dto.getModel())
                 .buildYear(dto.getBuildYear())
                 .licensePlate(dto.getLicensePlate())
+                .vin(Vehicle.normalizeVin(dto.getVin()))
                 .user(user)
                 .appointments(new ArrayList<>())
                 .build();
@@ -56,10 +61,15 @@ public class VehicleService {
         Vehicle vehicle = vehicleRepository.findById(id)
                 .orElseThrow(() -> new ApiException("Fahrzeug nicht gefunden.", HttpStatus.NOT_FOUND));
 
+        if (!Vehicle.isValidVin(dto.getVin())) {
+            throw new ApiException("Ungültige Fahrgestellnummer (17 Zeichen, keine I, O, Q).", HttpStatus.BAD_REQUEST);
+        }
+
         vehicle.setBrand(dto.getBrand());
         vehicle.setModel(dto.getModel());
         vehicle.setBuildYear(dto.getBuildYear());
         vehicle.setLicensePlate(dto.getLicensePlate());
+        vehicle.setVin(Vehicle.normalizeVin(dto.getVin()));
 
         return vehicleMapper.toDTO(vehicleRepository.save(vehicle));
     }

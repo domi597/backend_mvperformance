@@ -6,7 +6,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -31,6 +30,8 @@ public class AppointmentDTO {
     private String model;
     private Integer year;
     private String licensePlate;
+    /** Fahrgestellnummer des Fahrzeugs (optional, nur für neu angelegte Fahrzeuge). */
+    private String vin;
     private AppointmentStatus status;
     private Double price;
     private String note;

@@ -69,6 +69,11 @@ public class UserService {
         }
     }
 
+    /** True, wenn der angemeldete Benutzer genau das Konto mit dieser id ist. */
+    public boolean isSelf(Long id, Authentication authentication) {
+        return currentUser(authentication).getId().equals(id);
+    }
+
     public UserDTO getById(Long id, Authentication authentication) {
         assertSelfOrAdmin(id, authentication);
         return userMapper.toDTO(userRepository.findById(id)
@@ -91,7 +96,16 @@ public class UserService {
 
         if (dto.getFirstName() != null) user.setFirstName(dto.getFirstName());
         if (dto.getLastName() != null) user.setLastName(dto.getLastName());
-        if (dto.getEmail() != null) user.setEmail(dto.getEmail());
+        if (dto.getEmail() != null) {
+            String newEmail = dto.getEmail().trim();
+            if (!newEmail.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$") || newEmail.length() > 150) {
+                throw new ApiException("Bitte eine gültige E-Mail-Adresse eingeben.", HttpStatus.BAD_REQUEST);
+            }
+            if (!newEmail.equalsIgnoreCase(user.getEmail()) && userRepository.existsByEmail(newEmail)) {
+                throw new ApiException("Diese E-Mail ist bereits vergeben.", HttpStatus.CONFLICT);
+            }
+            user.setEmail(newEmail);
+        }
         if (dto.getPhone() != null) user.setPhone(PhoneUtils.normalize(dto.getPhone()));
         if (dto.getStreet() != null) user.setStreet(dto.getStreet());
         if (dto.getHouseNumber() != null) user.setHouseNumber(dto.getHouseNumber());

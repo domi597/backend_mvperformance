@@ -23,4 +23,6 @@ public class VehicleDTO {
     private String model;
     private Integer buildYear;
     private String licensePlate;
+    /** Fahrgestellnummer (optional). */
+    private String vin;
 }

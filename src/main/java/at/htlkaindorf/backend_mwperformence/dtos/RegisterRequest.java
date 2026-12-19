@@ -46,4 +46,6 @@ public class RegisterRequest {
     private Integer vehicleBuildYear;
     /** License plate of the vehicle (optional). */
     private String vehicleLicensePlate;
+    /** Vehicle identification number / Fahrgestellnummer of the vehicle (optional). */
+    private String vehicleVin;
 }

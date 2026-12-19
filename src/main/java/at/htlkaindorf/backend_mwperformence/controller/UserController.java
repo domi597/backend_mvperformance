@@ -1,5 +1,6 @@
 package at.htlkaindorf.backend_mwperformence.controller;
 
+import at.htlkaindorf.backend_mwperformence.config.JwtService;
 import at.htlkaindorf.backend_mwperformence.dtos.ChangePasswordRequest;
 import at.htlkaindorf.backend_mwperformence.dtos.SelfChangePasswordRequest;
 import at.htlkaindorf.backend_mwperformence.dtos.UserDTO;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     private final UserService userService;
+    private final JwtService jwtService;
 
     @GetMapping("/{id}")
     public ResponseEntity<UserDTO> getById(@PathVariable Long id, Authentication authentication) {
@@ -39,8 +41,18 @@ public class UserController {
         return ResponseEntity.ok(userService.getAll(search, pageable));
     }
     @PutMapping("/{id}")
-    public ResponseEntity<UserDTO> update(@PathVariable Long id, @RequestBody UserDTO dto, Authentication authentication) {
-        return ResponseEntity.ok(userService.update(id, dto, authentication));
+    public ResponseEntity<UserDTO> update(@PathVariable Long id, @Valid @RequestBody UserDTO dto, Authentication authentication) {
+        boolean ownAccount = userService.isSelf(id, authentication);
+        UserDTO updated = userService.update(id, dto, authentication);
+
+        // Das JWT enthält die E-Mail als Subject. Ändert jemand seine eigene E-Mail, wäre der alte
+        // Token danach ungültig (Benutzer nicht mehr auffindbar -> 403). Deshalb gibt es sofort einen neuen.
+        if (ownAccount && updated.getEmail() != null && !updated.getEmail().equals(authentication.getName())) {
+            return ResponseEntity.ok()
+                    .header("X-New-Token", jwtService.generateToken(updated.getEmail()))
+                    .body(updated);
+        }
+        return ResponseEntity.ok(updated);
     }
 
     @PutMapping("/{id}/password")

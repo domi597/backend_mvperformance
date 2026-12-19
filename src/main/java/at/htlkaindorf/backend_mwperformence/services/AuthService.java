@@ -104,12 +104,17 @@ public class AuthService {
         if (request.getVehicleBrand() != null && !request.getVehicleBrand().isBlank()
                 && request.getVehicleModel() != null && !request.getVehicleModel().isBlank()) {
 
+            if (!Vehicle.isValidVin(request.getVehicleVin())) {
+                throw new ApiException("Ungültige Fahrgestellnummer (17 Zeichen, keine I, O, Q).", HttpStatus.BAD_REQUEST);
+            }
+
             Vehicle vehicle = Vehicle.builder()
                     .user(user)
                     .brand(request.getVehicleBrand())
                     .model(request.getVehicleModel())
                     .buildYear(request.getVehicleBuildYear())
                     .licensePlate(request.getVehicleLicensePlate())
+                    .vin(Vehicle.normalizeVin(request.getVehicleVin()))
                     .appointments(new ArrayList<>())
                     .build();
 

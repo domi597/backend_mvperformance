@@ -36,6 +36,10 @@ public class Vehicle {
     @Column(name = "license_plate", length = 20)
     private String licensePlate;
 
+    /** Fahrgestellnummer (FIN/VIN, 17 Zeichen, steht u. a. an der Frontscheibe) – optional. */
+    @Column(name = "vin", length = 17)
+    private String vin;
+
     @Column(columnDefinition = "TEXT")
     private String notes;
 
@@ -55,7 +59,25 @@ public class Vehicle {
     @PreUpdate
     private void normalizeLicensePlateBeforeSave() {
         this.licensePlate = normalize(this.licensePlate);
+        this.vin = normalizeVin(this.vin);
     }
+
+    /** Trimmt und vergrößert die Fahrgestellnummer; leere Eingaben werden zu {@code null}. */
+    public static String normalizeVin(String vin) {
+        if (vin == null) {
+            return null;
+        }
+        String normalized = vin.trim().toUpperCase().replaceAll("\\s+", "");
+        return normalized.isEmpty() ? null : normalized;
+    }
+
+    /** Gültig = leer (optional) oder genau 17 Zeichen aus A-Z/0-9 ohne I, O, Q. */
+    public static boolean isValidVin(String vin) {
+        String normalized = normalizeVin(vin);
+        return normalized == null || normalized.matches("[A-HJ-NPR-Z0-9]{17}");
+    }
+
+
 
     public static String normalize(String licensePlate) {
         if (licensePlate == null) {

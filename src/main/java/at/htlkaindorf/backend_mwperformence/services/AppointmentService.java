@@ -119,6 +119,9 @@ public class AppointmentService {
             appointment.setVehicleEntity(v);
             appointment.setVehicle(v.getBrand() + " " + v.getModel() + " " + v.getBuildYear());
         } else if (dto.getLicensePlate() != null) {
+            if (!Vehicle.isValidVin(dto.getVin())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ungültige Fahrgestellnummer (17 Zeichen, keine I, O, Q).");
+            }
             String normalizedPlate = Vehicle.normalize(dto.getLicensePlate());
             var v = vehicleRepository.findByLicensePlate(normalizedPlate)
                     .orElseGet(() -> vehicleRepository.save(Vehicle.builder()
@@ -126,6 +129,7 @@ public class AppointmentService {
                             .model(dto.getModel())
                             .buildYear(dto.getYear())
                             .licensePlate(normalizedPlate)
+                            .vin(Vehicle.normalizeVin(dto.getVin()))
                             .user(appointment.getUser())
                             .build()));
             appointment.setVehicleEntity(v);
